@@ -356,30 +356,31 @@ download_file(img_url, lroc_img_path)
 
 print(f"Downloading LROC XML: {xml_url}")
 download_file(xml_url, lroc_xml_path)
-    # Step 5: load both images via the PDS4 reader
-    print("Loading OHRC image...")
-    ohrc_data = read_pds4_image(OHRC_XML_PATH, OHRC_IMG_PATH)
-    print("Loading LROC image...")
-    lroc_data = read_pds4_image(lroc_xml_path, lroc_img_path)
 
-    # Step 6: crop both to the overlapping region
-    print("Cropping to overlap region...")
-    ohrc_cropped = crop_to_overlap(ohrc_data, ohrc_corners, best['intersection'])
+# Step 5: load both images via the PDS4 reader
+print("Loading OHRC image...")
+ohrc_data = read_pds4_image(OHRC_XML_PATH, OHRC_IMG_PATH)
+print("Loading LROC image...")
+lroc_data = read_pds4_image(lroc_xml_path, lroc_img_path)
 
-    # NOTE: LROC crop corners are derived from the WKT bounding box (not true
-    # rotated corners) — a known simplification, flagged for a later fix.
-    lroc_corners_dict = {
-        'upper_left': (best['lroc_polygon'].bounds[3], best['lroc_polygon'].bounds[0]),
-        'upper_right': (best['lroc_polygon'].bounds[3], best['lroc_polygon'].bounds[2]),
-        'lower_left': (best['lroc_polygon'].bounds[1], best['lroc_polygon'].bounds[0]),
-    }
-    lroc_cropped = crop_to_overlap(lroc_data, lroc_corners_dict, best['intersection'])
+# Step 6: crop both to the overlapping region
+print("Cropping to overlap region...")
+ohrc_cropped = crop_to_overlap(ohrc_data, ohrc_corners, best['intersection'])
 
-    # Step 7: normalize, resize, and save as PNG
-    ohrc_out = save_as_png(normalize_to_uint8(ohrc_cropped),
-                            os.path.join(OUTPUT_DIR, "ohrc_cropped.png"))
-    lroc_out = save_as_png(normalize_to_uint8(lroc_cropped),
-                            os.path.join(OUTPUT_DIR, "lroc_cropped.png"))
+# NOTE: LROC crop corners are derived from the WKT bounding box (not true
+# rotated corners) — a known simplification, flagged for a later fix.
+lroc_corners_dict = {
+    'upper_left': (best['lroc_polygon'].bounds[3], best['lroc_polygon'].bounds[0]),
+    'upper_right': (best['lroc_polygon'].bounds[3], best['lroc_polygon'].bounds[2]),
+    'lower_left': (best['lroc_polygon'].bounds[1], best['lroc_polygon'].bounds[0]),
+}
+lroc_cropped = crop_to_overlap(lroc_data, lroc_corners_dict, best['intersection'])
 
-    print(f"\nSaved: {ohrc_out}")
-    print(f"Saved: {lroc_out}")
+# Step 7: normalize, resize, and save as PNG
+ohrc_out = save_as_png(normalize_to_uint8(ohrc_cropped),
+                        os.path.join(OUTPUT_DIR, "ohrc_cropped.png"))
+lroc_out = save_as_png(normalize_to_uint8(lroc_cropped),
+                        os.path.join(OUTPUT_DIR, "lroc_cropped.png"))
+
+print(f"\nSaved: {ohrc_out}")
+print(f"Saved: {lroc_out}")
